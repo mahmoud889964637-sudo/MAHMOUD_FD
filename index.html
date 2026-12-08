@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAHMOUD_FD | منصة التعلم</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="#">MAHMOUD_FD</a><nav><button data-view="dashboard">الرئيسية</button><button data-view="courses">المواد</button><button data-view="account">حسابي</button><button id="adminNav" data-view="admin" hidden>الإدارة</button><button id="logout" class="ghost" hidden>خروج</button></nav></header>
+<main class="wrap">
+<section id="auth" class="auth panel">
+<div class="eyebrow">منصة تعليمية متكاملة</div><h1>ابدأ رحلتك التعليمية</h1><p class="muted">سجّل حسابًا جديدًا أو ادخل إلى حسابك لمتابعة دروسك.</p>
+<div class="tabs"><button id="showLogin" class="active">تسجيل الدخول</button><button id="showSignup">إنشاء حساب</button></div>
+<form id="authForm"><label id="nameLabel" hidden>الاسم الكامل<input id="fullName" autocomplete="name"></label><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="email"></label><label>كلمة المرور<input id="password" type="password" minlength="8" required autocomplete="current-password"></label><button class="primary" type="submit" id="authSubmit">دخول</button></form>
+<p id="authMsg" class="notice"></p>
+</section>
+<section id="pending" class="panel" hidden><h2>حسابك قيد المراجعة</h2><p>تم إنشاء الحساب. ستظهر المواد بعد موافقة الإدارة أو تفعيل اشتراكك.</p><button id="refreshStatus" class="primary">تحديث الحالة</button></section>
+<section id="app" hidden>
+<div class="welcome"><div><div class="eyebrow">مساحة التعلم الخاصة بك</div><h1 id="hello">أهلاً بك</h1><p>تابع دروسك وراقب تقدمك من مكان واحد.</p></div><div class="welcome-icon">✦</div></div>
+<div class="stats"><article class="panel"><span>المواد المتاحة</span><strong id="statCourses">0</strong></article><article class="panel"><span>الدروس المكتملة</span><strong id="statLessons">0</strong></article><article class="panel"><span>الاختبارات</span><strong id="statQuizzes">0</strong></article></div>
+<section id="dashboard" class="panel"><div class="section-head"><div><div class="eyebrow">استمر في التقدم</div><h2>لوحة الطالب</h2></div><button class="primary" data-view="courses">استكشف المواد</button></div><div id="recentCourses" class="cards"></div></section>
+<section id="courses" class="panel" hidden><div class="section-head"><div><div class="eyebrow">مكتبة التعلم</div><h2>المواد والكورسات</h2></div><input id="courseSearch" placeholder="ابحث عن مادة..."></div><div id="courseList" class="cards"></div></section>
+<section id="account" class="panel" hidden><div class="eyebrow">ملفك الشخصي</div><h2>حساب الطالب</h2><p id="profileInfo"></p><p class="muted">نتائج الاختبارات والتقدم محفوظة في حسابك على المنصة.</p></section>
+<section id="admin" class="panel" hidden><div class="eyebrow">إدارة المنصة</div><h2>لوحة الإدارة</h2><div class="admin-grid"><div><h3>طلبات التسجيل</h3><div id="pendingUsers"></div></div><div><h3>إضافة مادة</h3><form id="courseForm"><label>اسم المادة<input id="newCourseName" required></label><label>وصف المادة<textarea id="newCourseDesc"></textarea></label><button class="primary">إضافة المادة</button></form><h3>المواد الحالية</h3><div id="adminCourses"></div></div></div></section>
+<section id="lessonView" class="panel" hidden><button id="backCourses" class="ghost">← رجوع للمواد</button><h2 id="lessonCourseTitle"></h2><div class="lesson-layout"><aside id="lessonMenu"></aside><article id="lessonBody">اختر درسًا من القائمة.</article></div></section>
+</section>
+</main>
+<footer>MAHMOUD_FD © <span id="year"></span> — تعلم، تقدّم، وحقق أهدافك</footer>
+<div id="toast" role="status"></div>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>
