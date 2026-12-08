@@ -34,8 +34,12 @@ function normalizeEgyptianPhone(value){
 let p=String(value||"").replace(/[\\s()-]/g,"");
 if(/^01[0125]\\d{8}$/.test(p)) p="+20"+p.slice(1);
 else if(/^201[0125]\\d{8}$/.test(p)) p="+"+p;
-if(!/^\\+?[1-9]\\d{7,14}$/.test(p)) throw new Error("اكتب رقم موبايل صحيحًا، مثال: 01012345678");
-return p.startsWith("+")?p:"+"+p;
+p = p.replace(/\D/g, "");
+if (p.startsWith("20")) p = p.slice(2);
+if (!/^01[0125]\d{8}$/.test(p)) {
+  throw new Error("اكتب رقم موبايل مصري صحيحًا، مثال: 01012345678");
+}
+return "+2" + "0" + p;
 }
 $("authForm").onsubmit=async e=>{
 e.preventDefault();if(!db){toast("أكمل إعداد Supabase أولاً.");return}
