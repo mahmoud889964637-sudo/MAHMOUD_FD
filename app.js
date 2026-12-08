@@ -41,22 +41,50 @@ if (!/^01[0125]\d{8}$/.test(p)) {
 }
 return "+2" + "0" + p;
 }
+
 $("authForm").onsubmit=async e=>{
-e.preventDefault();if(!db){toast("أكمل إعداد Supabase أولاً.");return}
+e.preventDefault();
+if(!db){toast("أكمل إعداد Supabase أولاً.");return}
 $("authSubmit").disabled=true;
+
 try{
 const phone=normalizeEgyptianPhone($("phone").value);
+const email=phone.replace(/\D/g,"")+"@example.com";
+const password=$("password").value;
+
 if(signup){
-const {data,error}=await db.auth.signUp({phone,password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});
+const {data,error}=await db.auth.signUp({
+  email,
+  password,
+  options:{
+    data:{
+      full_name:$("fullName").value.trim(),
+      phone:phone
+    }
+  }
+});
 if(error)throw error;
-$("authMsg").textContent=data.session?"تم إنشاء الحساب. انتظر موافقة الإدارة.":"تم إرسال طلب التسجيل. إذا كان تأكيد الهاتف مفعّلًا في Supabase فستحتاج إلى إعداد SMS؛ عطّله لاستخدام التسجيل دون رسائل.";
+
+$("authMsg").textContent=data.session
+?"تم إنشاء الحساب. انتظر موافقة الإدارة."
+:"لم يتم إنشاء جلسة. راجع إعداد تأكيد البريد الإلكتروني.";
+
 }else{
-const {data,error}=await db.auth.signInWithPassword({phone,password:$("password").value});
+const {data,error}=await db.auth.signInWithPassword({
+  email,
+  password
+});
 if(error)throw error;
-await acceptSession(data.user)
+await acceptSession(data.user);
 }
-}catch(err){$("authMsg").textContent=err.message||"حدث خطأ."}finally{$("authSubmit").disabled=false}
+
+}catch(err){
+$("authMsg").textContent=err.message||"حدث خطأ.";
+}finally{
+$("authSubmit").disabled=false;
+}
 };
+
 $("logout").onclick=async()=>{await db.auth.signOut();showAuth()};
 $("refreshStatus").onclick=async()=>{if(user)await acceptSession(user)};
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
