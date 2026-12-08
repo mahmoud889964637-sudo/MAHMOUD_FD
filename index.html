@@ -11,7 +11,7 @@
 <section id="auth" class="auth panel">
 <div class="eyebrow">منصة تعليمية متكاملة</div><h1>ابدأ رحلتك التعليمية</h1><p class="muted">سجّل حسابًا جديدًا أو ادخل إلى حسابك لمتابعة دروسك.</p>
 <div class="tabs"><button id="showLogin" class="active">تسجيل الدخول</button><button id="showSignup">إنشاء حساب</button></div>
-<form id="authForm"><label id="nameLabel" hidden>الاسم الكامل<input id="fullName" autocomplete="name"></label><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="email"></label><label>كلمة المرور<input id="password" type="password" minlength="8" required autocomplete="current-password"></label><button class="primary" type="submit" id="authSubmit">دخول</button></form>
+<form id="authForm"><label id="nameLabel" hidden>الاسم الكامل<input id="fullName" autocomplete="name"></label><label>رقم الموبايل<input id="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="01xxxxxxxxx"></label><label>كلمة المرور<input id="password" type="password" minlength="8" required autocomplete="current-password"></label><button class="primary" type="submit" id="authSubmit">دخول</button></form>
 <p id="authMsg" class="notice"></p>
 </section>
 <section id="pending" class="panel" hidden><h2>حسابك قيد المراجعة</h2><p>تم إنشاء الحساب. ستظهر المواد بعد موافقة الإدارة أو تفعيل اشتراكك.</p><button id="refreshStatus" class="primary">تحديث الحالة</button></section>

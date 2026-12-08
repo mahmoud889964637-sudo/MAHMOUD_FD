@@ -25,20 +25,32 @@ if(error||!data){toast("تعذر تحميل ملف الحساب.");return}
 profile=data;$("auth").hidden=true;$("logout").hidden=false;
 if(profile.status!=="approved"&&profile.role!=="admin"){$("pending").hidden=false;$("app").hidden=true;return}
 $("pending").hidden=true;$("app").hidden=false;$("adminNav").hidden=profile.role!=="admin";
-$("hello").textContent="أهلاً، "+(profile.full_name||u.email);
-$("profileInfo").textContent=`الاسم: ${profile.full_name||"—"} | البريد: ${u.email} | حالة الحساب: ${profile.status==="approved"?"مفعّل":"قيد المراجعة"}`;
+$("hello").textContent="أهلاً، "+(profile.full_name||"طالبنا العزيز");
+$("profileInfo").textContent=`الاسم: ${profile.full_name||"—"} | رقم الموبايل: ${profile.phone||u.phone||"—"} | حالة الحساب: ${profile.status==="approved"?"مفعّل":"قيد المراجعة"}`;
 showView("dashboard");
 }
 $("showLogin").onclick=()=>authMode(false);$("showSignup").onclick=()=>authMode(true);
+function normalizeEgyptianPhone(value){
+let p=String(value||"").replace(/[\\s()-]/g,"");
+if(/^01[0125]\\d{8}$/.test(p)) p="+20"+p.slice(1);
+else if(/^201[0125]\\d{8}$/.test(p)) p="+"+p;
+if(!/^\\+?[1-9]\\d{7,14}$/.test(p)) throw new Error("اكتب رقم موبايل صحيحًا، مثال: 01012345678");
+return p.startsWith("+")?p:"+"+p;
+}
 $("authForm").onsubmit=async e=>{
 e.preventDefault();if(!db){toast("أكمل إعداد Supabase أولاً.");return}
 $("authSubmit").disabled=true;
 try{
+const phone=normalizeEgyptianPhone($("phone").value);
 if(signup){
-const {data,error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});
+const {data,error}=await db.auth.signUp({phone,password:$("password").value,options:{data:{full_name:$("fullName").value.trim()}}});
 if(error)throw error;
-$("authMsg").textContent=data.session?"تم إنشاء الحساب. انتظر موافقة الإدارة.":"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني.";
-}else{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await acceptSession(data.user)}
+$("authMsg").textContent=data.session?"تم إنشاء الحساب. انتظر موافقة الإدارة.":"تم إرسال طلب التسجيل. إذا كان تأكيد الهاتف مفعّلًا في Supabase فستحتاج إلى إعداد SMS؛ عطّله لاستخدام التسجيل دون رسائل.";
+}else{
+const {data,error}=await db.auth.signInWithPassword({phone,password:$("password").value});
+if(error)throw error;
+await acceptSession(data.user)
+}
 }catch(err){$("authMsg").textContent=err.message||"حدث خطأ."}finally{$("authSubmit").disabled=false}
 };
 $("logout").onclick=async()=>{await db.auth.signOut();showAuth()};
@@ -71,10 +83,10 @@ $("statQuizzes").textContent=qcount||0;
 }
 async function loadAdmin(){
 if(profile?.role!=="admin"){toast("غير مصرح لك بدخول الإدارة.");showView("dashboard");return}
-const {data:users,error}=await db.from("profiles").select("id,full_name,status,created_at").eq("status","pending").order("created_at");
+const {data:users,error}=await db.from("profiles").select("id,full_name,phone,status,created_at").eq("status","pending").order("created_at");
 if(error){toast(error.message);return}
 $("pendingUsers").innerHTML="";
-(users||[]).forEach(u=>{const row=document.createElement("div");row.className="user-row";const span=document.createElement("span");span.textContent=u.full_name||u.id;const b=document.createElement("button");b.className="primary";b.textContent="تفعيل الحساب";b.onclick=async()=>{const {error}=await db.from("profiles").update({status:"approved"}).eq("id",u.id);if(error)toast(error.message);else{toast("تم تفعيل الحساب");loadAdmin()}};row.append(span,b);$("pendingUsers").append(row)});
+(users||[]).forEach(u=>{const row=document.createElement("div");row.className="user-row";const span=document.createElement("span");span.textContent=(u.full_name||"طالب")+(u.phone?" — "+u.phone:"");const b=document.createElement("button");b.className="primary";b.textContent="تفعيل الحساب";b.onclick=async()=>{const {error}=await db.from("profiles").update({status:"approved"}).eq("id",u.id);if(error)toast(error.message);else{toast("تم تفعيل الحساب");loadAdmin()}};row.append(span,b);$("pendingUsers").append(row)});
 const {data:cs}=await db.from("courses").select("id,title,published").order("created_at",{ascending:false});$("adminCourses").innerHTML="";
 (cs||[]).forEach(c=>{const r=document.createElement("div");r.className="user-row";const s=document.createElement("span");s.textContent=c.title+(c.published?" — منشورة":" — مخفية");const b=document.createElement("button");b.textContent=c.published?"إخفاء":"نشر";b.onclick=async()=>{const {error}=await db.from("courses").update({published:!c.published}).eq("id",c.id);if(error)toast(error.message);else loadAdmin()};r.append(s,b);$("adminCourses").append(r)});
 }
